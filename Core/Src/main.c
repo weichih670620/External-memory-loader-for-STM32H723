@@ -103,7 +103,7 @@ int main(void)
   MX_GPIO_Init();
   MX_OCTOSPI1_Init();
   /* USER CODE BEGIN 2 */
-  /*uint8_t buffer_test[OSPI_FLASH_PAGE_SIZE];
+  uint8_t buffer_test[OSPI_FLASH_PAGE_SIZE];
   uint32_t var = 0;
 
 
@@ -111,16 +111,22 @@ int main(void)
   {
 	  buffer_test[var] = (var & 0xff);
   }
-  
+
+  	if (OSPI_EraseChip() != HAL_OK) 
+  	{
+		while (1)
+			  ;  //breakpoint - error detected
+  	}
+	
 	for (var = 0; var < SECTORS_COUNT; var++) 
 	{
   
-	  if (OSPI_EraseSector(var * MEMORY_SECTOR_SIZE) != HAL_OK) 
+	  /*if (OSPI_EraseSector(var * MEMORY_SECTOR_SIZE) != HAL_OK) 
 	  {
-  
-		  while (1)
+  		  if (OSPI_EraseSector(var * MEMORY_SECTOR_SIZE) != HAL_OK)	
+		  	while (1)
 			  ;  //breakpoint - error detected
-	  }
+	  }*/
   
 	  if (OSPI_WritePage(var * MEMORY_SECTOR_SIZE,buffer_test, sizeof(buffer_test)) != HAL_OK) 
 	  {
@@ -136,9 +142,9 @@ int main(void)
   
 	  while (1)
 		  ; //breakpoint - error detected
-	}*/
+	}
     /*NOTE: MPU須開放0x90000000 的記憶體區域存取否則會觸發MemManage_Handler()*/
-	/*for (var = 0; var < SECTORS_COUNT; var++) 
+	for (var = 0; var < SECTORS_COUNT; var++) 
 	{
 	  if (memcmp(buffer_test,
 				 (const uint8_t*) (0x90000000 + var * MEMORY_SECTOR_SIZE),
@@ -147,7 +153,7 @@ int main(void)
 		  while (1)
 			  ;  //breakpoint - error detected - otherwise QSPI works properly
 	  }
-	} */
+	} 
   /* USER CODE END 2 */
 #if 0
   /* Initialize leds */

@@ -35,50 +35,50 @@ $(wildcard ../makefile.init) \
 $(wildcard ../makefile.targets) \
 
 
-BUILD_ARTIFACT_NAME := W25Q64JV_PIN_ASSIGN_20260226
+BUILD_ARTIFACT_NAME := STM32H7_MEMORY_LOADER_STLDR
 BUILD_ARTIFACT_EXTENSION := elf
 BUILD_ARTIFACT_PREFIX :=
 BUILD_ARTIFACT := $(BUILD_ARTIFACT_PREFIX)$(BUILD_ARTIFACT_NAME)$(if $(BUILD_ARTIFACT_EXTENSION),.$(BUILD_ARTIFACT_EXTENSION),)
 
 # Add inputs and outputs from these tool invocations to the build variables 
 EXECUTABLES += \
-W25Q64JV_PIN_ASSIGN_20260226.elf \
+STM32H7_MEMORY_LOADER_STLDR.elf \
 
 MAP_FILES += \
-W25Q64JV_PIN_ASSIGN_20260226.map \
+STM32H7_MEMORY_LOADER_STLDR.map \
 
 SIZE_OUTPUT += \
-default.size.stdout \
+W25Q64JV_PIN_ASSIGN_20260226.size.stdout \
 
 OBJDUMP_LIST += \
-W25Q64JV_PIN_ASSIGN_20260226.list \
+STM32H7_MEMORY_LOADER_STLDR.list \
 
 
 # All Target
 all: main-build
 
 # Main-build Target
-main-build: W25Q64JV_PIN_ASSIGN_20260226.elf secondary-outputs
+main-build: STM32H7_MEMORY_LOADER_STLDR.elf secondary-outputs
 
 # Tool invocations
-W25Q64JV_PIN_ASSIGN_20260226.elf W25Q64JV_PIN_ASSIGN_20260226.map: $(OBJS) $(USER_OBJS) D:\My_Project\CODE\KEF_CiAmpSerial\MansionSourceCode\TEST\W25Q64JV_PIN_ASSIGN_20260226\linker.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "W25Q64JV_PIN_ASSIGN_20260226.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"D:\My_Project\CODE\KEF_CiAmpSerial\MansionSourceCode\TEST\W25Q64JV_PIN_ASSIGN_20260226\linker.ld" --specs=nosys.specs -Wl,-Map="W25Q64JV_PIN_ASSIGN_20260226.map" -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+STM32H7_MEMORY_LOADER_STLDR.elf STM32H7_MEMORY_LOADER_STLDR.map: $(OBJS) $(USER_OBJS) D:\My_Project\CODE\KEF_CiAmpSerial\MansionSourceCode\TEST\STM32H7_MEMORY_LOADER_STLDR\STM32H723ZGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "STM32H7_MEMORY_LOADER_STLDR.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"D:\My_Project\CODE\KEF_CiAmpSerial\MansionSourceCode\TEST\STM32H7_MEMORY_LOADER_STLDR\STM32H723ZGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="STM32H7_MEMORY_LOADER_STLDR.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
-default.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+W25Q64JV_PIN_ASSIGN_20260226.size.stdout: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
 	arm-none-eabi-size  $(EXECUTABLES)
 	@echo 'Finished building: $@'
 	@echo ' '
 
-W25Q64JV_PIN_ASSIGN_20260226.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "W25Q64JV_PIN_ASSIGN_20260226.list"
+STM32H7_MEMORY_LOADER_STLDR.list: $(EXECUTABLES) makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-objdump -h -S $(EXECUTABLES) > "STM32H7_MEMORY_LOADER_STLDR.list"
 	@echo 'Finished building: $@'
 	@echo ' '
 
 # Other Targets
 clean:
-	-$(RM) W25Q64JV_PIN_ASSIGN_20260226.elf W25Q64JV_PIN_ASSIGN_20260226.list W25Q64JV_PIN_ASSIGN_20260226.map default.size.stdout
+	-$(RM) STM32H7_MEMORY_LOADER_STLDR.elf STM32H7_MEMORY_LOADER_STLDR.list STM32H7_MEMORY_LOADER_STLDR.map W25Q64JV_PIN_ASSIGN_20260226.size.stdout
 	-@echo ' '
 
 secondary-outputs: $(SIZE_OUTPUT) $(OBJDUMP_LIST)
