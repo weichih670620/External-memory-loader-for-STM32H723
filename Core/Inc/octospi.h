@@ -40,7 +40,7 @@ extern OSPI_HandleTypeDef hospi1;
                                               /* 但 HAL_OSPI_Init 要求 FlashSize = log2(size_bytes) - 1
                                                *  8MB = 2^23 → 23 - 1 = 22 */
 #define OSPI_FLASH_HAL_SIZE       22
-#define OSPI_FLASH_SECTOR_SIZE    4096        /* 4KB sector erase */
+#define OSPI_FLASH_SECTOR_SIZE    4096/2        /* 4KB sector erase */
 #define OSPI_FLASH_BLOCK_SIZE     65536       /* 64KB block erase */
 #define OSPI_FLASH_PAGE_SIZE      256         /* 256B page program */
 #define OSPI_FLASH_TOTAL_SIZE     (8 * 1024 * 1024)
@@ -104,7 +104,7 @@ extern OSPI_HandleTypeDef hospi1;
 #define MEMORY_SECTOR_SIZE				0x1000    /* 4kBytes */
 #define MEMORY_PAGE_SIZE				0x100     /* 256 bytes */
 
-#define SECTORS_COUNT 100
+#define SECTORS_COUNT  2048 //100
 
 
 /* USER CODE END Private defines */
