@@ -51,12 +51,14 @@ Init(void) {
     HAL_Delay(1);
 
 	if(OSPI_ReadJEDC()!= HAL_OK) {
-        __set_PRIMASK(1); //disable interrupts
+		// 不可以關閉中斷，會導致HAL底層時間計算失效
+        ///__set_PRIMASK(1); //disable interrupts
         return LOADER_FAIL;
     }
 
     if (OSPI_EnterMemoryMapped() != HAL_OK) {
-        __set_PRIMASK(1); //disable interrupts
+		// 不可以關閉中斷，會導致HAL底層時間計算失效
+        //__set_PRIMASK(1); //disable interrupts
         return LOADER_FAIL;
     }
 
@@ -64,7 +66,8 @@ Init(void) {
     uint32_t a = *(uint32_t*) 0x90000000;
     a++;
 
-    __set_PRIMASK(1); //disable interrupts
+	// 不可以關閉中斷，會導致HAL底層時間計算失效
+    //__set_PRIMASK(1); //disable interrupts
     return LOADER_OK;
 }
 
@@ -82,17 +85,20 @@ Write(uint32_t Address, uint32_t Size, uint8_t* buffer) {
     __set_PRIMASK(0); //enable interrupts
 
     if (OSPI_ExitMemoryMapped() != HAL_OK) {
-        __set_PRIMASK(1); //disable interrupts
+		// 不可以關閉中斷，會導致HAL底層時間計算失效
+        //__set_PRIMASK(1); //disable interrupts
         return LOADER_FAIL;
     }
 
 
     if (OSPI_Write((Address & (0x0fffffff)),buffer, Size) != HAL_OK) {
-        __set_PRIMASK(1); //disable interrupts
+		// 不可以關閉中斷，會導致HAL底層時間計算失效
+        //__set_PRIMASK(1); //disable interrupts
         return LOADER_FAIL;
     }
 
-    __set_PRIMASK(1); //disable interrupts
+	// 不可以關閉中斷，會導致HAL底層時間計算失效
+    //__set_PRIMASK(1); //disable interrupts
     return LOADER_OK;
 }
 
@@ -115,13 +121,14 @@ int SectorErase(uint32_t EraseStartAddress, uint32_t EraseEndAddress) {
 
     // 1. 退出記憶體映射模式（必須在暫存器配置模式下才能下擦除指令）
     if (OSPI_ExitMemoryMapped() != HAL_OK) {
-		__set_PRIMASK(1); //disable interrupts
+		// 不可以關閉中斷，會導致HAL底層時間計算失效
+		//__set_PRIMASK(1); //disable interrupts
         return LOADER_FAIL;
     }
 
-    // 關閉中斷，避免擦除期間被干擾（依據你原本的邏輯，進入時開啟，內部操作時關閉）
+    // 不可以關閉中斷，會導致HAL底層時間計算失效
     __set_PRIMASK(0); // enable interrupts (如果你的流程需要)
-    __set_PRIMASK(1); // disable interrupts 
+    //__set_PRIMASK(1); // disable interrupts 
 
     current_addr = EraseStartAddress;
 
@@ -170,8 +177,8 @@ int MassErase(void) {
         return LOADER_FAIL;
     }
 
-    // 依據 STM32 燒錄演算法慣例：進入核心操作前關閉中斷
-    __set_PRIMASK(1); // disable interrupts 
+    // 不可以關閉中斷，會導致HAL底層時間計算失效
+    //__set_PRIMASK(1); // disable interrupts 
 
     // 2. 執行全晶片擦除
     if (OSPI_EraseChip() != 0) {
