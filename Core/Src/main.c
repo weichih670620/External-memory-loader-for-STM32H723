@@ -103,6 +103,9 @@ int main(void)
   MX_GPIO_Init();
   MX_OCTOSPI1_Init();
   /* USER CODE BEGIN 2 */
+  #define EXT_MEM_ADDR 0x90000000
+  extern int SectorErase(uint32_t EraseStartAddress, uint32_t EraseEndAddress);
+  extern int MassErase(void);
   uint8_t buffer_test[OSPI_FLASH_PAGE_SIZE];
   uint32_t var = 0;
 
@@ -111,12 +114,26 @@ int main(void)
   {
 	  buffer_test[var] = (var & 0xff);
   }
-
-  	if (OSPI_EraseChip() != HAL_OK) 
+    ospi_cmd_only(CMD_RESET_ENABLE);
+    ospi_cmd_only(CMD_RESET_DEVICE);
+    HAL_Delay(1);
+  	/*if (OSPI_EraseChip() != HAL_OK) 
   	{
 		while (1)
 			  ;  //breakpoint - error detected
-  	}
+  	}*/
+  	/*if(MassErase()!= HAL_OK)
+	  	while (1);*/
+
+	if (SectorErase(EXT_MEM_ADDR,  
+	              (EXT_MEM_ADDR+(SECTORS_COUNT* MEMORY_SECTOR_SIZE))-1)!= HAL_OK) 
+	  {
+		if (SectorErase(EXT_MEM_ADDR,  
+	              (EXT_MEM_ADDR+(SECTORS_COUNT* MEMORY_SECTOR_SIZE))-1)!= HAL_OK) 
+		  	while (1)
+			  ;  //breakpoint - error detected
+
+	  }
 	
 	for (var = 0; var < SECTORS_COUNT; var++) 
 	{
@@ -127,6 +144,16 @@ int main(void)
 		  	while (1)
 			  ;  //breakpoint - error detected
 	  }*/
+	  /*if (SectorErase(EXT_MEM_ADDR+(var * MEMORY_SECTOR_SIZE),  
+	              (EXT_MEM_ADDR+((var+1) * MEMORY_SECTOR_SIZE))-1)!= HAL_OK) 
+	  {
+		if (SectorErase(EXT_MEM_ADDR+(var * MEMORY_SECTOR_SIZE),  
+	              (EXT_MEM_ADDR+((var+1) * MEMORY_SECTOR_SIZE))-1)!= HAL_OK) 
+		  	while (1)
+			  ;  //breakpoint - error detected
+
+	  }*/
+	  
   
 	  if (OSPI_WritePage(var * MEMORY_SECTOR_SIZE,buffer_test, sizeof(buffer_test)) != HAL_OK) 
 	  {

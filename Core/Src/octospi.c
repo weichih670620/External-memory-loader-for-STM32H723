@@ -21,6 +21,16 @@
 #include "octospi.h"
 
 /* USER CODE BEGIN 0 */
+#define ERASE_TEST  1
+
+
+#if ERASE_TEST==1
+
+#define LOADER_OK   0x0
+#define LOADER_FAIL 0x1
+
+
+#endif
 
 /* USER CODE END 0 */
 
@@ -693,7 +703,102 @@ int OSPI_ReadJEDC(void)
 
 }
 
+#if ERASE_TEST==1
 
+int SectorErase(uint32_t EraseStartAddress, uint32_t EraseEndAddress);
+int MassErase(void);
+
+/**
+ * @brief   Sector erase.
+ * @param   EraseStartAddress :  erase start address
+ * @param   EraseEndAddress   :  erase end address
+ * @retval  LOADER_OK = 1       : Operation succeeded
+ * @retval  LOADER_FAIL = 0 : Operation failed
+ */
+int SectorErase(uint32_t EraseStartAddress, uint32_t EraseEndAddress) {
+    uint32_t current_addr;
+    
+    // 遮罩掉 STM32 外部記憶體映射的高位元（例如 0x90000000），只保留 Flash 內部實際偏移量
+    EraseStartAddress &= 0x0FFFFFFF;
+    EraseEndAddress   &= 0x0FFFFFFF;
+
+    // 確保地址對齊 4KB Sector 邊界（安全機制）
+    EraseStartAddress &= ~(OSPI_FLASH_SECTOR_SIZE - 1);
+
+    // 1. 退出記憶體映射模式（必須在暫存器配置模式下才能下擦除指令）
+    if (OSPI_ExitMemoryMapped() != HAL_OK) {
+		__set_PRIMASK(1); //disable interrupts
+        return LOADER_FAIL;
+    }
+
+    // 不可以關閉中斷，會導致HAL底層時間計算失效
+    __set_PRIMASK(0); // enable interrupts (如果你的流程需要)
+    //__set_PRIMASK(1); // disable interrupts 
+
+    current_addr = EraseStartAddress;
+
+    // 2. 核心擦除迴圈
+    while (current_addr < EraseEndAddress) {
+        
+        // 檢查條件：
+        // a. 當前地址是否對齊 64KB Block 邊界？
+        // b. 剩餘要擦除的範圍是否大於或等於 64KB？
+        if (((current_addr & (OSPI_FLASH_BLOCK_SIZE - 1)) == 0) && 
+            ((EraseEndAddress - current_addr) >= OSPI_FLASH_BLOCK_SIZE)) {
+            
+            // 使用 64KB Block Erase 大範圍擦除
+            if (OSPI_EraseBlock(current_addr) != 0) {
+                __set_PRIMASK(0); // 發生錯誤，恢復中斷
+                return LOADER_FAIL;
+            }
+            current_addr += OSPI_FLASH_BLOCK_SIZE;
+        } 
+        else {
+            // 使用 4KB Sector Erase 補齊邊緣
+            if (OSPI_EraseSector(current_addr) != 0) {
+                __set_PRIMASK(0); // 發生錯誤，恢復中斷
+                return LOADER_FAIL;
+            }
+            current_addr += OSPI_FLASH_SECTOR_SIZE;
+        }
+    }
+
+    // 3. 擦除完成，恢復中斷
+    __set_PRIMASK(0); 
+    return LOADER_OK;
+}
+
+/**
+ * Description :
+ * Mass erase of external flash area
+ * Inputs    : none
+ * outputs   : none
+ * Note: W25Q64 全晶片擦除大約需要 20 ~ 100 秒，超時時間必須拉長。
+ */
+int MassErase(void) {
+
+    // 1. 退出記憶體映射模式
+    if (OSPI_ExitMemoryMapped() != HAL_OK) {
+        return LOADER_FAIL;
+    }
+
+    // 不可以關閉中斷，會導致HAL底層時間計算失效
+    //__set_PRIMASK(1); // disable interrupts 
+
+    // 2. 執行全晶片擦除
+    if (OSPI_EraseChip() != 0) {
+        __set_PRIMASK(0); // 失敗時恢復中斷
+        return LOADER_FAIL;
+    }
+
+    // 3. 擦除成功，恢復中斷
+    __set_PRIMASK(0); // enable interrupts
+    return LOADER_OK;
+}
+
+
+
+#endif
 
 
 /* USER CODE END 1 */
